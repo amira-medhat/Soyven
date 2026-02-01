@@ -2,7 +2,8 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import pickle
-import plotly.graph_objects as go # <--- NEW: Interactive Graphing Library
+import plotly.graph_objects as go
+import zipfile
 
 # ============================================================
 # 1. PAGE CONFIGURATION
@@ -63,10 +64,19 @@ def load_data():
 
 @st.cache_resource
 def load_models():
-    with open("sarimax_model.pkl", "rb") as f:
-        model = pickle.load(f)
-    with open("exog_scaler.pkl", "rb") as f:
-        scaler = pickle.load(f)
+    # 1. Open the ZIP archive
+    with zipfile.ZipFile("sarimax_model.zip", "r") as z:
+        # 2. Open the specific PKL file inside the ZIP
+        with z.open("sarimax_model.pkl") as f:
+            model = pickle.load(f)
+
+    # 1. Open the ZIP archive
+    with zipfile.ZipFile("exog_scaler.zip", "r") as z:
+        # 2. Open the specific PKL file inside the ZIP
+        with z.open("exog_scaler.pkl") as f:
+            scaler = pickle.load(f)         
+
+        
     return model, scaler
 
 try:
